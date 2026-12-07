@@ -639,7 +639,20 @@ func printField(entry strongbox.AutoFillCredential, fieldName string) {
 	if err != nil {
 		fatal("%v", err)
 	}
+	if strongbox.IsTruncated(val) {
+		warnTruncated(entry, fieldName)
+	}
 	fmt.Print(val)
+}
+
+// warnTruncated tells the user on stderr that fields of entry were probably
+// cut off by Strongbox, which truncates AutoFill values at
+// strongbox.MaxFieldLength bytes.
+func warnTruncated(entry strongbox.AutoFillCredential, fields ...string) {
+	for _, f := range fields {
+		fmt.Fprintf(os.Stderr, "warning: field '%s' of '%s' is exactly %d bytes and was probably truncated by Strongbox; the full value is only available in the Strongbox app\n",
+			f, entry.Title, strongbox.MaxFieldLength)
+	}
 }
 
 // fieldValue returns the value of a standard field (see standardFields) or

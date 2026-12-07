@@ -273,6 +273,18 @@ type mcpGetOutput struct {
 	Entry *strongbox.AutoFillCredential `json:"entry,omitempty"`
 	Field string                        `json:"field,omitempty"`
 	Value *string                       `json:"value,omitempty"`
+	// Warning is set when a value was probably truncated by Strongbox.
+	Warning string `json:"warning,omitempty"`
+}
+
+// truncationWarning describes fields that Strongbox probably truncated, or
+// returns "" if there are none.
+func truncationWarning(fields []string) string {
+	if len(fields) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("field(s) %s are exactly %d bytes and were probably truncated by Strongbox; the full value is only available in the Strongbox app",
+		strings.Join(fields, ", "), strongbox.MaxFieldLength)
 }
 
 func (s *mcpServer) get(_ context.Context, _ *mcp.CallToolRequest, in mcpGetInput) (*mcp.CallToolResult, mcpGetOutput, error) {
@@ -282,7 +294,7 @@ func (s *mcpServer) get(_ context.Context, _ *mcp.CallToolRequest, in mcpGetInpu
 	}
 	if in.Field == "" {
 		cred := s.mcpCredential(*entry)
-		return nil, mcpGetOutput{Entry: &cred}, nil
+		return nil, mcpGetOutput{Entry: &cred, Warning: truncationWarning(entry.TruncatedFields())}, nil
 	}
 	if !s.revealSecrets && isSecretField(*entry, in.Field) {
 		return nil, mcpGetOutput{}, fmt.Errorf("field '%s' is secret; use copy_field to put it on the clipboard (or start the server with --reveal-secrets)", in.Field)
@@ -291,7 +303,11 @@ func (s *mcpServer) get(_ context.Context, _ *mcp.CallToolRequest, in mcpGetInpu
 	if err != nil {
 		return nil, mcpGetOutput{}, err
 	}
-	return nil, mcpGetOutput{Field: in.Field, Value: &val}, nil
+	out := mcpGetOutput{Field: in.Field, Value: &val}
+	if strongbox.IsTruncated(val) {
+		out.Warning = truncationWarning([]string{in.Field})
+	}
+	return nil, out, nil
 }
 
 type mcpGetURLInput struct {

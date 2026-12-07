@@ -39,6 +39,7 @@ If a field is specified with --field, only that field value is printed.`,
 		if fieldName != "" {
 			printField(*entry, fieldName)
 		} else {
+			warnTruncated(*entry, entry.TruncatedFields()...)
 			probeTerminal()
 			printResult(*entry, true)
 		}
