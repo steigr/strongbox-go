@@ -3,6 +3,7 @@ package strongbox
 // MaxFieldLength is the length in bytes at which Strongbox truncates field
 // values in AutoFill responses. A value of exactly this length was most
 // likely cut off; the full value is only available in the Strongbox app.
+// Reported upstream as Strongbox GitHub issue 892.
 const MaxFieldLength = 8192
 
 // IsTruncated reports whether value was probably truncated by Strongbox,

@@ -4,6 +4,8 @@ Reproduces Strongbox cutting field values off at **8192 bytes**, using only
 the official [Strongbox AutoFill](https://chromewebstore.google.com/detail/strongbox-autofill/mnilpkfepdibngheginihjpknnopchbn)
 browser extension. No code from this repository talks to Strongbox here.
 
+Reported upstream as Strongbox GitHub issue 892.
+
 A Playwright test opens a login page on `http://trunc.test:18080`, uses the
 extension's inline menu to open an entry's details, and clicks **AutoFill**
 on its `secret` custom field. It then compares what landed in the page with
