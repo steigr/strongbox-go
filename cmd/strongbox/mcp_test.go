@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -113,5 +114,15 @@ func TestIsSecretField(t *testing.T) {
 		if got := isSecretField(cred, field); got != want {
 			t.Errorf("isSecretField(%q) = %v, want %v", field, got, want)
 		}
+	}
+}
+
+func TestTruncationWarning(t *testing.T) {
+	if w := truncationWarning(nil); w != "" {
+		t.Fatalf("truncationWarning(nil) = %q, want empty", w)
+	}
+	w := truncationWarning([]string{"cert", "notes"})
+	if !strings.Contains(w, "cert, notes") || !strings.Contains(w, "8192") {
+		t.Fatalf("truncationWarning() = %q, want field names and limit", w)
 	}
 }

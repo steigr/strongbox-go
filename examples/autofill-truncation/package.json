@@ -1,0 +1,11 @@
+{
+  "name": "strongbox-autofill-truncation",
+  "private": true,
+  "description": "Reproduces Strongbox truncating AutoFill field values at 8192 bytes, using the official browser extension",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
