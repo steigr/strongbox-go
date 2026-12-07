@@ -2,3 +2,4 @@ bin/*
 /.idea/JunieProjectTechnologies.xml
 /.idea/editor.xml
 /strongbox
+*.kdbx

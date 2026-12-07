@@ -39,6 +39,9 @@ If a field is specified with --field, only that field value is printed.`,
 		if fieldName != "" {
 			printField(*entry, fieldName)
 		} else {
+			if err := entry.CheckTruncated(); err != nil {
+				fatalTruncated(*entry, err)
+			}
 			warnTruncated(*entry, entry.TruncatedFields()...)
 			probeTerminal()
 			printResult(*entry, true)

@@ -283,8 +283,14 @@ func truncationWarning(fields []string) string {
 	if len(fields) == 0 {
 		return ""
 	}
-	return fmt.Sprintf("field(s) %s are exactly %d bytes and were probably truncated by Strongbox; the full value is only available in the Strongbox app",
-		strings.Join(fields, ", "), strongbox.MaxFieldLength)
+	return fmt.Sprintf("field(s) %s are exactly %d bytes and were probably truncated by Strongbox; the full value is only available in the Strongbox app (see %s)",
+		strings.Join(fields, ", "), strongbox.MaxFieldLength, strongbox.TruncationIssueURL)
+}
+
+// truncationError reports a value that Strongbox certainly cut off (see
+// strongbox.CheckTruncated).
+func truncationError(err error) error {
+	return fmt.Errorf("%v; the full value is only available in the Strongbox app (see %s)", err, strongbox.TruncationIssueURL)
 }
 
 func (s *mcpServer) get(_ context.Context, _ *mcp.CallToolRequest, in mcpGetInput) (*mcp.CallToolResult, mcpGetOutput, error) {
@@ -294,6 +300,10 @@ func (s *mcpServer) get(_ context.Context, _ *mcp.CallToolRequest, in mcpGetInpu
 	}
 	if in.Field == "" {
 		cred := s.mcpCredential(*entry)
+		// Check what is returned: redacted secrets cannot be broken.
+		if err := cred.CheckTruncated(); err != nil {
+			return nil, mcpGetOutput{}, truncationError(err)
+		}
 		return nil, mcpGetOutput{Entry: &cred, Warning: truncationWarning(entry.TruncatedFields())}, nil
 	}
 	if !s.revealSecrets && isSecretField(*entry, in.Field) {
@@ -302,6 +312,9 @@ func (s *mcpServer) get(_ context.Context, _ *mcp.CallToolRequest, in mcpGetInpu
 	val, err := fieldValue(*entry, in.Field)
 	if err != nil {
 		return nil, mcpGetOutput{}, err
+	}
+	if err := strongbox.CheckTruncated(val); err != nil {
+		return nil, mcpGetOutput{}, truncationError(fmt.Errorf("field '%s': %w", in.Field, err))
 	}
 	out := mcpGetOutput{Field: in.Field, Value: &val}
 	if strongbox.IsTruncated(val) {
