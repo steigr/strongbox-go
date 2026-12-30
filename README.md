@@ -344,3 +344,7 @@ Communication uses the [Chrome Native Messaging](https://developer.chrome.com/do
 ## License
 
 See the project license file.
+
+## Contributing
+
+Issues and pull requests are welcome.
